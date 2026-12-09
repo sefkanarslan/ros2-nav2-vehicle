@@ -25,7 +25,7 @@ def main():
 
     node.create_subscription(Image, '/camera/image_raw', receive, qos_profile_sensor_data)
     for index, label in enumerate(('1', 'blank', '2', 'blank')):
-        install_panel(node, label, .65, 0., .26)
+        install_panel(node, label, .65, 0., .15)
         # Drain frames from before Gazebo inserted the new visual.
         deadline = time.monotonic()+3
         while time.monotonic() < deadline:
@@ -38,9 +38,16 @@ def main():
             if not latest or latest[0].header.stamp == stamp:
                 continue
             stamp = latest[0].header.stamp
-            rect, crop = crop_digit(bridge.imgmsg_to_cv2(latest[0], 'bgr8'))
+            frame = bridge.imgmsg_to_cv2(latest[0], 'bgr8')
+            rect, crop = crop_digit(frame)
+            if count == 0 and rect is None:
+                import cv2
+                thumb = cv2.resize(frame, (160, 90))
+                print('CAMDEBUG', index, base64.b64encode(cv2.imencode('.jpg', thumb)[1]).decode(), flush=True)
             inp = base64.b64encode(zlib.compress(crop.tobytes())).decode() if crop is not None else '-'
             print('WAFFLE', index, label, count, bool(rect), inp, flush=True)
+            if rect is None or (crop is None) != (label == 'blank'):
+                raise RuntimeError(f'Unexpected panel segmentation for {label}')
             count += 1
         if count != 5:
             raise RuntimeError('Expected five unique Waffle camera timestamps')
