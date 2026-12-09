@@ -3,6 +3,7 @@ import math
 import time
 import rclpy
 from action_msgs.msg import GoalStatus
+from lifecycle_msgs.srv import GetState
 from nav2_msgs.action import NavigateToPose
 from nav_msgs.msg import Odometry
 from rclpy.action import ActionClient
@@ -36,6 +37,19 @@ def main():
             return tf.lookup_transform('map', 'base_footprint', Time()).transform
         except TransformException:
             return None
+
+    lifecycle = node.create_client(GetState, '/bt_navigator/get_state')
+    wait(lifecycle.service_is_ready, 120, 'navigator lifecycle service')
+    deadline = time.monotonic() + 150
+    while time.monotonic() < deadline:
+        query = lifecycle.call_async(GetState.Request())
+        wait(query.done, 10, 'lifecycle state response')
+        if query.result().current_state.label == 'active':
+            break
+        rclpy.spin_once(node, timeout_sec=0.5)
+        time.sleep(0.25)
+    else:
+        raise RuntimeError('Navigator did not activate')
 
     start = wait(lambda: state.keys() >= {'scan', 'odom'} and client.server_is_ready() and pose(), 160, 'scan, odom, map TF and NavigateToPose')
     xy0 = state['odom']
