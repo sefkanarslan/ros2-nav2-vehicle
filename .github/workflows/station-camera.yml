@@ -11,7 +11,7 @@ jobs:
     container: osrf/ros:humble-desktop-full
     steps:
       - uses: actions/checkout@v4
-      - run: apt-get update -qq && apt-get install -y xvfb xauth fonts-dejavu-core python3-opencv python3-pil
+      - run: apt-get update -qq && apt-get install -y gazebo xvfb xauth fonts-dejavu-core python3-opencv python3-pil
       - shell: bash
         run: |
           source /opt/ros/humble/setup.bash
