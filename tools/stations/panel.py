@@ -6,7 +6,7 @@ import xml.etree.ElementTree as ET
 from PIL import Image, ImageDraw, ImageFont
 
 
-def panel_xml(label, polarity='light_ink', reference_font=False):
+def panel_xml(label, polarity='light_ink', reference_font=False, scale=1.):
     root = ET.Element('sdf', version='1.6')
     model = ET.SubElement(root, 'model', name='station_sign')
     ET.SubElement(model, 'static').text = 'true'
@@ -14,9 +14,9 @@ def panel_xml(label, polarity='light_ink', reference_font=False):
 
     def box(name, position, size, rgb):
         visual = ET.SubElement(link, 'visual', name=name)
-        ET.SubElement(visual, 'pose').text = ' '.join(map(str, position)) + ' 0 0 0'
+        ET.SubElement(visual, 'pose').text = ' '.join(str(scale*v) for v in position) + ' 0 0 0'
         geometry = ET.SubElement(visual, 'geometry')
-        ET.SubElement(ET.SubElement(geometry, 'box'), 'size').text = ' '.join(map(str, size))
+        ET.SubElement(ET.SubElement(geometry, 'box'), 'size').text = ' '.join(str(scale*v) for v in size)
         material = ET.SubElement(visual, 'material')
         for prop in ('ambient', 'diffuse', 'emissive'):
             ET.SubElement(material, prop).text = ' '.join(map(str, rgb)) + ' 1'
@@ -68,7 +68,7 @@ def install_panel(node, label, distance, offset, height, polarity='light_ink', r
         raise RuntimeError(reply.status_message)
     request = SpawnEntity.Request()
     request.name = old.name
-    request.xml = panel_xml(label, polarity, reference_font)
+    request.xml = panel_xml(label, polarity, reference_font, scale=.50)
     request.initial_pose.position.x = distance
     request.initial_pose.position.y = offset
     request.initial_pose.position.z = height
@@ -86,7 +86,7 @@ if __name__ == '__main__':
     rclpy.init()
     node = rclpy.create_node('place_station_sign')
     try:
-        install_panel(node, args.label, .65, 0., .26)
+        install_panel(node, args.label, .65, 0., .15)
         print('Station sign:', args.label)
     finally:
         node.destroy_node()
