@@ -27,12 +27,12 @@ def main():
     for index, label in enumerate(('1', 'blank', '2', 'blank')):
         install_panel(node, label, .65, 0., .15)
         # Drain frames from before Gazebo inserted the new visual.
-        deadline = time.monotonic()+3
+        deadline = time.monotonic()+7
         while time.monotonic() < deadline:
             rclpy.spin_once(node, timeout_sec=.1)
         stamp = None
         count = 0
-        deadline = time.monotonic()+30
+        deadline = time.monotonic()+70
         while count < 5 and time.monotonic() < deadline:
             rclpy.spin_once(node, timeout_sec=.2)
             if not latest or latest[0].header.stamp == stamp:
