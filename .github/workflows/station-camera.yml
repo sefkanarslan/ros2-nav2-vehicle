@@ -1,0 +1,19 @@
+name: Gazebo station digit camera
+on:
+  push:
+    branches: [test/station-camera-eval]
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    container: osrf/ros:humble-desktop-full
+    steps:
+      - uses: actions/checkout@v4
+      - run: apt-get update -qq && apt-get install -y xvfb xauth fonts-dejavu-core python3-opencv python3-pil
+      - shell: bash
+        run: |
+          source /opt/ros/humble/setup.bash
+          export LIBGL_ALWAYS_SOFTWARE=1 GAZEBO_MODEL_DATABASE_URI=""
+          xvfb-run -a python3 tests/capture_station_panels.py
