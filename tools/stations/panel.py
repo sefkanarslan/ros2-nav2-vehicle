@@ -28,7 +28,7 @@ def panel_xml(label, polarity='light_ink', reference_font=False):
         mask = Image.new('L', (32, 32))
         draw = ImageDraw.Draw(mask)
         if label == '1' and not reference_font:
-            draw.line([(10, 11), (17, 5), (17, 26)], fill=255, width=4)
+            draw.line([(15, 7), (17, 5), (12, 26)], fill=255, width=4)
         else:
             font = ImageFont.truetype('DejaVuSans-Bold.ttf', 32)
             l, t, r, b = draw.textbbox((0, 0), label, font=font)
