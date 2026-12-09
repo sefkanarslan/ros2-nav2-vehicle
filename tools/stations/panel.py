@@ -61,13 +61,14 @@ def install_panel(node, label, distance, offset, height, polarity='light_ink', r
             node.destroy_client(client)
 
     # Spawn/delete are provided by gazebo_ros_factory. A missing old sign is normal.
-    old = DeleteEntity.Request()
-    old.name = 'station_sign'
-    reply = call(DeleteEntity, '/delete_entity', old)
-    if not reply.success and 'exist' not in reply.status_message.lower() and 'not found' not in reply.status_message.lower():
-        raise RuntimeError(reply.status_message)
+    for old_name in ('station_sign', 'station_sign_1', 'station_sign_2', 'station_sign_blank'):
+        old = DeleteEntity.Request()
+        old.name = old_name
+        reply = call(DeleteEntity, '/delete_entity', old)
+        if not reply.success and 'exist' not in reply.status_message.lower() and 'not found' not in reply.status_message.lower():
+            raise RuntimeError(reply.status_message)
     request = SpawnEntity.Request()
-    request.name = old.name
+    request.name = 'station_sign_' + label
     request.xml = panel_xml(label, polarity, reference_font, scale=.50)
     request.initial_pose.position.x = distance
     request.initial_pose.position.y = offset
