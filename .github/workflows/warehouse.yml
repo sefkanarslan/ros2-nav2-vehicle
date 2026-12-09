@@ -1,0 +1,37 @@
+name: Warehouse delivery
+on:
+  push:
+    branches: [feature/warehouse-robot, main]
+    paths:
+      - 'src/autonomous_vehicle/**'
+      - 'tests/warehouse_delivery.py'
+      - '.github/workflows/warehouse.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  delivery:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    container: osrf/ros:humble-desktop-full
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ROS packages
+        run: |
+          apt-get update -qq
+          apt-get install -y ros-humble-turtlebot3-gazebo ros-humble-robot-localization ros-humble-slam-toolbox ros-humble-nav2-bringup ros-humble-navigation2 python3-colcon-common-extensions
+      - name: Navigate around the crate
+        env:
+          GAZEBO_MODEL_DATABASE_URI: ''
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        run: |
+          source /opt/ros/humble/setup.bash
+          colcon build --base-paths src
+          source install/setup.bash
+          ros2 launch autonomous_vehicle warehouse.launch.py use_rviz:=false >/tmp/warehouse.log 2>&1 &
+          sim_pid=$!
+          trap 'kill -INT "$sim_pid" 2>/dev/null || true; tail -100 /tmp/warehouse.log' EXIT
+          python3 tests/warehouse_delivery.py

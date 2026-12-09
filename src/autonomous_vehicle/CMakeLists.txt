@@ -12,6 +12,7 @@ install(DIRECTORY
   config
   rviz
   maps
+  worlds
   DESTINATION share/${PROJECT_NAME}
 )
 
